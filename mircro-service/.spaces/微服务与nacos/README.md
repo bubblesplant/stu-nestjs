@@ -5,6 +5,36 @@
 > 教程版本：NestJS 12、Nacos Server 2.5.4、Node.js Nacos SDK 2.6.3。  
 > 核对日期：2026-10-24。
 
+## 本仓库已实现版本：快速启动
+
+本仓库已经落地教程中的 `apps/api-gateway`、`apps/user-service`、`deploy/nacos` 和自动化测试脚本。先在仓库根目录通过 mise 固定 Node.js 26 与 pnpm 12，之后直接使用 pnpm 命令即可。
+
+```bash
+mise use node@26
+mise use pnpm@12
+mise install
+
+pnpm install
+pnpm build:services
+pnpm nacos:up
+pnpm prepare:nacos
+```
+
+分别用两个终端启动服务：
+
+```bash
+pnpm --filter user-service start:prod
+pnpm --filter api-gateway start:prod
+```
+
+服务启动后，在第三个终端执行完整集成测试：
+
+```bash
+pnpm test:microservices
+```
+
+开发时也可以分别执行 `pnpm dev:user` 和 `pnpm dev:gateway`，使用 watch 模式。新终端需要激活 mise 的环境。Nacos 2.5.4 控制台为 <http://127.0.0.1:8848/nacos>。
+
 ## 0. 最终要完成什么
 
 完成后，一次请求会经过下面这条链路：

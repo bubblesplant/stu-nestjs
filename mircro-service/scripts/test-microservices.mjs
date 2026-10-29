@@ -29,19 +29,22 @@ async function getJson(url) {
 }
 
 async function publishConfig(config) {
-  const response = await fetch(`${nacosUrl}/nacos/v1/cs/configs`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      dataId,
-      group,
-      content: JSON.stringify(config),
-    }),
-  });
-  const text = await response.text();
-  if (!response.ok || text.trim() !== 'true') {
-    throw new Error(`Publish config failed (${response.status}): ${text}`);
-  }
+  await waitFor(async () => {
+    const response = await fetch(`${nacosUrl}/nacos/v1/cs/configs`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        dataId,
+        group,
+        content: JSON.stringify(config),
+      }),
+    });
+    const text = await response.text();
+    if (!response.ok || text.trim() !== 'true') {
+      throw new Error(`Publish config failed (${response.status}): ${text}`);
+    }
+    return true;
+  }, `publish config ${dataId}`);
 }
 
 async function waitFor(check, description, timeoutMs = 12000) {
@@ -79,19 +82,30 @@ async function main() {
   }
 
   try {
-    const config = await getJson(`${gatewayUrl}/config/demo`);
+    const config = await waitForConfig(initialConfig);
     assert.deepEqual(config, initialConfig);
     console.log('[ok] Initial config read');
 
-    const user = await getJson(`${gatewayUrl}/users/1`);
+    const user = await waitFor(
+      () => getJson(`${gatewayUrl}/users/1`),
+      'HTTP gateway to TCP user-service',
+    );
     assert.equal(user.id, 1);
     assert.equal(user.name, 'Ada');
     assert.match(user.servedBy, /^user-service:/);
     console.log(`[ok] HTTP gateway -> TCP user-service (${user.servedBy})`);
 
-    const instances = await getJson(
-      `${nacosUrl}/nacos/v1/ns/instance/list?serviceName=user-service`,
-    );
+    const instances = await waitFor(async () => {
+      const result = await getJson(
+        `${nacosUrl}/nacos/v1/ns/instance/list?serviceName=user-service`,
+      );
+      return Array.isArray(result.hosts) &&
+        result.hosts.some(
+          (instance) => instance.healthy && instance.enabled && Number(instance.port) === 4001,
+        )
+        ? result
+        : undefined;
+    }, 'healthy user-service instance in Nacos');
     assert.ok(Array.isArray(instances.hosts));
     assert.ok(
       instances.hosts.some(

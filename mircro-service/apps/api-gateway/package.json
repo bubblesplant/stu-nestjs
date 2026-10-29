@@ -4,11 +4,11 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "build": "nest build",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
+    "build": "node ../../node_modules/@nestjs/cli/bin/nest.js build",
+    "start": "node ../../node_modules/@nestjs/cli/bin/nest.js start",
+    "start:dev": "node ../../node_modules/@nestjs/cli/bin/nest.js start --watch",
     "start:prod": "node dist/main.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.0",
