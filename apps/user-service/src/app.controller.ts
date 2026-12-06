@@ -1,12 +1,15 @@
-import { Controller, Get } from "@nestjs/common";
-import { AppService } from "./app.service.js";
+import { Controller } from '@nestjs/common'
+import { MessagePattern, Payload } from '@nestjs/microservices'
+import { ApiTags } from '@nestjs/swagger'
+import { AppService } from './app.service.js'
 
+@ApiTags('服务状态')
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  @MessagePattern('users.findById') // ← 原来是 @Get()
+  findById(@Payload() id: number) {
+    return this.appService.findById(id)
   }
 }

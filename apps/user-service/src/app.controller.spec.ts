@@ -1,22 +1,27 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { AppController } from "./app.controller.js";
-import { AppService } from "./app.service.js";
+import { Test } from '@nestjs/testing'
+import { beforeEach, describe, expect, it } from 'vite-plus/test'
+import { AppController } from './app.controller.js'
+import { AppService } from './app.service.js'
 
-describe("AppController", () => {
-  let appController: AppController;
+describe('AppController', () => {
+  let appController: AppController
 
   beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
+    const app = await Test.createTestingModule({
       controllers: [AppController],
       providers: [AppService],
-    }).compile();
+    }).compile()
 
-    appController = app.get<AppController>(AppController);
-  });
+    appController = app.get<AppController>(AppController)
+  })
 
-  describe("root", () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe("Hello World!");
-    });
-  });
-});
+  describe('findById', () => {
+    it('returns Ada for id 1', () => {
+      expect(appController.findById(1)).toEqual({ id: 1, name: 'Ada' })
+    })
+
+    it('returns null for an unknown id', () => {
+      expect(appController.findById(2)).toBeNull()
+    })
+  })
+})

@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
-
+import { Injectable } from '@nestjs/common'
+export type User = { id: number; name: string }
 @Injectable()
 export class AppService {
-  getHello(): string {
-    return "Hello World!";
+  findById(id: number): User | null {
+    return id === 1 ? { id, name: 'Ada' } : null
   }
 }
